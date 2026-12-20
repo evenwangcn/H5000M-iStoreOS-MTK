@@ -1,0 +1,51 @@
+name: H5000M iStoreOS MTK
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: istoreos/istoreos
+          ref: 45f8da64fc38cf31096659f5e19f3e43a92cc9bd
+          path: router
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: padavanonly/immortalwrt-mt798x-24.10
+          ref: 60d2c1ed1fad0dcdabfecb6137a721b109aaa89c
+          path: mtk
+          persist-credentials: false
+      - name: Prepare hosted runner
+        run: |
+          test "${{ runner.environment }}" = github-hosted
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo apt-get update -qq
+          sudo apt-get install -y build-essential clang flex bison g++ gawk gcc-multilib g++-multilib gettext git libncurses-dev libssl-dev python3-setuptools python3-pyelftools rsync swig unzip zlib1g-dev file wget libelf-dev libzstd-dev liblzma-dev libtool autoconf automake gperf help2man time xsltproc zstd qemu-utils squashfs-tools quilt
+          df -h .
+      - name: Configure H5000M MTK and verify packages
+        run: |
+          echo '55e7d7295a9c10d3970ab867b97c6425985d86ba3a714f3efa56a603ebc22921  h5000-oem.tar.xz' | sha256sum -c -
+          tar -xJf h5000-oem.tar.xz
+          bash build-mtk.sh
+      - name: Download
+        working-directory: router
+        run: make download -j8 || make download -j1 V=s
+      - name: Compile
+        working-directory: router
+        run: |
+          make -j$(nproc) || { df -h .; make -j1 V=s; }
+      - name: Verify rootfs, kernel, metadata and packages
+        run: bash -x verify-mtk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: H5000M-iStoreOS-MTK-6.6
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
