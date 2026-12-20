@@ -23,6 +23,13 @@ getrepo modem FUjr/QModem cf4185da37e4b4c55d91508b359baaccb0ed8a86
 mkdir -p router/package/h5000
 cp -a nas/network/services/quickstart ui/luci/luci-app-{quickstart,istorerouter} modem router/package/h5000/
 mv router/package/diy/ntfs3-mount istore-ntfs3-mount
+# Reconcile two consecutive MTK patch contexts on Linux 6.6.94.
+patchdir=router/target/linux/mediatek/patches-6.6
+sed -i '54{/^$/d;}' "$patchdir/9996-ext-hnat.patch"
+sed -i '13s/+2490,11/+2490,12/;16i\ 		sent_ppd = 0;
+17d' "$patchdir/9998-dsa.patch"
+# PCIe MT7992 does not use the RBUS utility.
+sed -i 's/^+obj-y += wifi_utility\//+obj-$(CONFIG_MTK_WIFI_UTILITY_RBUS) += wifi_utility\//' "$patchdir/0101-add-mtk-wifi-utility-rbus.patch"
 python3 prepare.py
 cd router
 ./scripts/feeds update -a
