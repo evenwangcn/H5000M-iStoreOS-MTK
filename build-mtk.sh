@@ -22,6 +22,7 @@ getrepo ui linkease/nas-packages-luci 89934aa92a0da9231a654cae00f34ae2441d9e61
 getrepo modem FUjr/QModem cf4185da37e4b4c55d91508b359baaccb0ed8a86
 mkdir -p router/package/h5000
 cp -a nas/network/services/quickstart ui/luci/luci-app-{quickstart,istorerouter} modem router/package/h5000/
+mv router/package/diy/ntfs3-mount istore-ntfs3-mount
 python3 prepare.py
 cd router
 ./scripts/feeds update -a
