@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 # Keep iStoreOS base files, version handling and system services. Import the 6.6 BSP as a unit.
-for path in target/linux target/toolchain package/mtk package/kernel package/boot package/firmware package/network package/libs/libnftnl package/emortal dl; do
+for path in target/linux target/toolchain package/mtk package/kernel package/boot package/firmware package/network package/libs/libnftnl package/emortal package/utils/mhz dl; do
   [[ -d mtk/$path ]] || continue
   mkdir -p router/$path
   rsync -a --delete mtk/$path/ router/$path/
@@ -31,7 +31,9 @@ sed -i '13s/+2490,11/+2490,12/;16i\ 		sent_ppd = 0;
 17d' "$patchdir/9998-dsa.patch"
 # PCIe MT7992 does not use the RBUS utility.
 sed -i 's/^+obj-y += wifi_utility\//+obj-$(CONFIG_MTK_WIFI_UTILITY_RBUS) += wifi_utility\//' "$patchdir/0101-add-mtk-wifi-utility-rbus.patch"
+test -f router/package/utils/mhz/Makefile
 python3 prepare.py
+printf '%s\n' mhz autocore-arm >> required.txt
 cd router
 ./scripts/feeds update -a
 ./scripts/feeds install -a
