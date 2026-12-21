@@ -2,11 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 # Keep iStoreOS base files, version handling and system services. Import the 6.6 BSP as a unit.
-for path in target/linux target/toolchain package/mtk package/kernel package/boot package/firmware package/network package/emortal dl; do
+for path in target/linux target/toolchain package/mtk package/kernel package/boot package/firmware package/network package/libs/libnftnl package/emortal dl; do
   [[ -d mtk/$path ]] || continue
   mkdir -p router/$path
   rsync -a --delete mtk/$path/ router/$path/
 done
+grep -Fxq 'PKG_VERSION:=1.3.1' router/package/libs/libnftnl/Makefile || { echo '::error::Expected MTK libnftnl 1.3.1 for nftables'; exit 1; }
 cp mtk/include/kernel-6.6 router/include/
 cp -r mtk/defconfig router/
 cp mtk/feeds.conf.default router/feeds.conf
