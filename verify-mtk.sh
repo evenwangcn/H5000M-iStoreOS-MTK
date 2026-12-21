@@ -12,7 +12,7 @@ grep -F "$image" sha256sums | sha256sum -c -
 ../../../../staging_dir/host/bin/fwtool -i metadata.json "$image"
 grep -F 'hiveton,h5000m' metadata.json
 tar -xOf "$image" --wildcards 'sysupgrade-*/root' > "$RUNNER_TEMP/root.sqfs"
-unsquashfs -no-progress -d "$RUNNER_TEMP/fs" "$RUNNER_TEMP/root.sqfs" >/dev/null
+unsquashfs -no-progress -d "$RUNNER_TEMP/fs" "$RUNNER_TEMP/root.sqfs" bin etc usr www >/dev/null
 cd "$RUNNER_TEMP/fs"
 grep -i 'istoreos' etc/openwrt_release
 for path in usr/bin/{bandix,fancontrol,webuiserver,smsforward,gwswitch.sh} bin/sendat usr/sbin/quickstart; do test -x "$path" || { echo "Missing $path"; exit 1; }; done
